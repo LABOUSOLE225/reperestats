@@ -1,0 +1,33 @@
+name: Mise a jour Repere Stats
+on:
+  schedule:
+    - cron: "17 13,17,21 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publier.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install pandas
+      - run: python construire.py
+      - run: mkdir site && cp index.html data.json site/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: publier
+        uses: actions/deploy-pages@v5

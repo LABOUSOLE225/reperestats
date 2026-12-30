@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Repère Stats</title>
+<meta name="claude:search" content="Prototype en français d'un site de statistiques de joueurs de basketball et de soccer avec des statistiques réelles de la NBA et de la Premier League. On cherche un joueur, filtre ses derniers matchs et voit la défense adverse.">
+<style>:root{--bg:#f4f6f9;--card:#fff;--ink:#101a30;--mute:#5a6478;--line:#e0e5ee;--head:#0c1730;--accent:#1d5cf0;--soft:#eaf0fe;--good:#1565c0;--bad:#b42f25;--warn:#8a5a00;--disp:'Barlow Condensed','Arial Narrow',sans-serif;--body:'IBM Plex Sans',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0a0f1c;--card:#121a2c;--ink:#e7ecf7;--mute:#98a3ba;--line:#232e47;--head:#060b17;--accent:#80a5ff;--soft:#1a2745;--good:#80b4ff;--bad:#ff8c80;--warn:#f0b849}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0a0f1c;--card:#121a2c;--ink:#e7ecf7;--mute:#98a3ba;--line:#232e47;--head:#060b17;--accent:#80a5ff;--soft:#1a2745;--good:#80b4ff;--bad:#ff8c80;--warn:#f0b849}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
+header{background:var(--head);color:#fff}header div,main{max-width:1120px;margin:auto;padding:14px 16px}header div{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand{font:700 1.8rem var(--disp);letter-spacing:.02em;text-transform:uppercase}.brand small{display:block;font:400 .82rem var(--body);text-transform:none;letter-spacing:0;color:#b8c3da}
+h2,h3{font-family:var(--disp);margin:0;line-height:1.15}h2{font-size:2rem}h3{font-size:1.3rem;margin-bottom:8px}p{margin:0 0 8px}.mute,#note,footer{color:var(--mute);font-size:.86rem}
+button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 12px}button{cursor:pointer}
+button[aria-pressed="true"]{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:600}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;margin-top:8px}@media(max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}aside{align-self:start}aside input,aside select{width:100%;margin-bottom:8px}label{display:flex;gap:8px;align-items:center;font-size:.86rem}
+.pill{display:inline-block;border:1px solid currentColor;border-radius:99px;padding:0 9px;font-size:.78rem;font-weight:600;white-space:nowrap}.O{color:var(--bad)}.Q{color:var(--warn)}.P,.ok{color:var(--good)}
+.next{display:flex;flex-wrap:wrap;gap:8px 24px;border-block:1px solid var(--line);padding:10px 0;margin:10px 0}.next b{display:block;font:600 1.25rem var(--disp)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:8px}.stat{text-align:left;font-size:.8rem;line-height:1.3;color:var(--mute)}.stat b{display:block;font:700 1.9rem var(--disp);color:var(--ink);font-variant-numeric:tabular-nums}
+.bars{display:flex;gap:4px;align-items:flex-end;height:170px;margin:26px 0 6px;position:relative;border-bottom:1px solid var(--line)}.bars div{flex:1;max-width:48px;background:var(--line);border-radius:3px 3px 0 0;min-height:2px;position:relative}.bars div.up{background:var(--accent)}
+.bars span{position:absolute;top:-19px;width:100%;text-align:center;font-size:.72rem;color:var(--mute)}.bars i{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);opacity:.45}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{font-size:.76rem;color:var(--mute);font-weight:600}
+.link{border:0;background:none;padding:0;color:var(--accent);font-weight:600}
+section{margin-top:16px}footer{margin:24px 0}
+/* habillage sportif */
+:root{--bg:#eef3fc;--head:#0b2a6f;--accent:#1d5cf0;--soft:#e3edff;--sun:#ffc531;--coral:#ff6b3d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1020;--card:#121b31;--line:#243354;--head:#081640;--accent:#80a5ff;--soft:#1b2b52}}
+:root[data-theme="dark"]{--bg:#0a1020;--card:#121b31;--line:#243354;--head:#081640;--accent:#80a5ff;--soft:#1b2b52}
+header{border-bottom:5px solid var(--sun)}.brand{color:var(--sun)}#leagues button{border-radius:99px;font-weight:600;padding:8px 18px}#leagues button[aria-pressed="true"]{background:var(--sun);border-color:var(--sun);color:#1b1b1b}
+.hero{position:relative;overflow:hidden;background:var(--head);color:#fff;border-radius:18px;padding:24px;margin:0 0 16px;min-height:170px}.hero h1{font:700 2.4rem/1.05 var(--disp);margin:0 0 8px;max-width:14em;position:relative}.hero p{position:relative;max-width:30em;color:#d8e4ff}.hero svg{position:absolute;right:-10px;top:50%;translate:0 -50%;height:190px}@media(max-width:700px){.hero svg{opacity:.25}}
+.card{border-radius:16px;box-shadow:0 3px 12px rgba(11,42,111,.08)}h3{border-left:5px solid var(--coral);padding-left:10px}
+.matches{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.match{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card)}
+.team{display:flex;align-items:center;gap:10px;margin:8px 0}.team span.n{flex:1;font-weight:600;line-height:1.2}
+.badge{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:hsl(var(--h) 62% 36%);color:#fff;font:700 .95rem var(--disp);flex:none;border:2px solid var(--sun)}
+.odd{background:var(--sun);color:#1b1b1b;font:700 1.15rem var(--disp);border-radius:8px;padding:5px 12px;min-width:62px;text-align:center}
+.who{display:flex;gap:14px;align-items:center}.who .badge{width:64px;height:64px;font-size:1.5rem}
+.stat{border-radius:12px}.bars div.up{background:var(--accent)}button{border-radius:99px}button.stat{border-radius:12px}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<header><div><span class="brand">Repère Stats<small>La forme du joueur, la défense en face, les absents</small></span><nav class="row" id="leagues" aria-label="Sport" style="margin:0"></nav></div></header>
+<main>
+<div class="hero"><h1>Choisis ton joueur, vois sa forme du soir</h1><p>Statistiques, blessures et défense adverse au même endroit.</p>
+<svg viewBox="0 0 220 190" aria-hidden="true"><circle cx="150" cy="80" r="66" fill="#ff6b3d"/><g fill="none" stroke="#0b2a6f" stroke-width="4"><path d="M84 80H216M150 14V146M103 34Q140 80 103 126M197 34Q160 80 197 126"/></g><g><circle cx="66" cy="132" r="40" fill="#fff"/><path d="M66 116l15 11-6 18H57l-6-18z" fill="#0b2a6f"/><path d="M66 116V93M81 127l22-8M75 145l14 20M57 145l-14 20M51 127l-22-8" stroke="#0b2a6f" stroke-width="3"/></g><circle cx="52" cy="40" r="9" fill="#ffc531"/><circle cx="205" cy="165" r="6" fill="#ffc531"/></svg></div>
+<p id="note">Chargement des statistiques…</p>
+<section class="card" style="margin:0 0 16px"><h3>Matchs à venir</h3><div class="matches" id="games"></div></section>
+<section class="card" id="linesbox" style="margin:0 0 16px"><h3>Cotes et lignes par joueur, 28 décembre</h3><p class="mute">Touchez un nom pour voir sa fiche.</p><div class="scroll" style="max-height:300px;overflow:auto"><table id="alllines"></table></div></section>
+<section class="card" style="margin:0 0 16px"><h3>Analyse des cotes</h3>
+<p class="mute">Probabilité implicite = 1 ÷ cote. La marge est ce qui dépasse 100 %. L'estimation du marché répartit cette marge proportionnellement. Aucun pari n'est sûr.</p>
+<div class="scroll"><table id="anm"></table></div>
+<div id="anpbox"><h3 style="margin-top:18px">Joueurs : marché et historique</h3><p class="mute">Triés par écart entre le marché et les 10 derniers matchs. Un écart est une piste à vérifier : l'échantillon est petit et ne tient pas compte de l'adversaire, des minutes ni des absences.</p><div class="scroll" style="max-height:360px;overflow:auto"><table id="anp"></table></div></div></section>
+<div class="layout">
+<aside class="card"><h3>Joueurs</h3><input id="q" type="search" placeholder="Nom ou équipe" aria-label="Chercher un joueur"><select id="player" size="12" aria-label="Joueur"></select><label><input type="checkbox" id="hide" style="width:auto;margin:0">Masquer les absents</label></aside>
+<div class="card"><div class="who"><span id="avatar"></span><h2 id="name"></h2></div><p id="status"></p><div class="next" id="matchup"></div>
+<div class="scroll"><table id="props"></table></div><div class="row" id="ns"></div><div class="row" id="venues"></div><p class="mute" id="count"></p><div class="grid" id="stats"></div>
+<div class="scroll" id="pct"></div><div class="bars" id="bars"></div><p class="mute" id="barlabel"></p></div>
+</div>
+<section class="card"><h3>Absents et incertains du match</h3><div class="scroll"><table id="out"></table></div></section>
+<section class="card"><h3>Matchs favorables</h3><p class="mute">Défenses les plus permissives. Les joueurs absents sont exclus.</p><div class="scroll"><table id="best"></table></div></section>
+<footer><p>Les statistiques passées ne garantissent aucun résultat. Jeu : aide et référence, 1-800-461-0140.</p><p>Sources : SportsDataverse et ESPN (NBA) ; FPL-Core-Insights (Premier League).</p></footer>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+let D,lg="Basketball",n=10,venue="Tous",cur=0,si=0;
+const chips=(id,list,val,set)=>{$(id).replaceChildren(...list.map(([v,t])=>{const b=document.createElement("button");b.textContent=t;b.setAttribute("aria-pressed",v===val);b.onclick=()=>{set(v);draw()};return b}))};
+const star=g=>{const i=g.players.findIndex(p=>p.n===(lg[0]==="B"?"Jayson Tatum":"Erling Haaland"));return i<0?0:i};
+const ST={O:"Absent",Q:"Incertain",P:"Probable"};
+const hurt=(g,p)=>(g.inj[p.t]||[]).find(x=>x[0]===p.n);
+const pill=x=>x?"<span class='pill "+x[1]+"'>"+ST[x[1]]+(x[2]?" · "+x[2]:"")+"</span>":"<span class='pill ok'>Aucune blessure signalée</span>";
+const badge=(t,txt)=>"<span class='badge' style='--h:"+[...t].reduce((s,c)=>s*31+c.charCodeAt(0),7)%70+200+"'>"+(txt||t)+"</span>";
+const toDec=v=>lg[0]!=="B"?v:v>0?1+v/100:1-100/v,pc=x=>Math.round(x*100)+" %",num=x=>x.toFixed(2).replace(".",",");
+function analyse(g){
+$("anm").innerHTML="<tr><th>Match (domicile d'abord)</th><th>Cotes</th><th>Implicites</th><th>Marge</th><th>Estimation</th></tr>"+g.games.filter(m=>m.mh!=null).map(m=>{const c=(m.mn!=null?[m.mh,m.mn,m.ma]:[m.mh,m.ma]).map(toDec),i=c.map(x=>1/x),s=i.reduce((a,b)=>a+b,0);return "<tr><td>"+g.teams[m.h]+" – "+g.teams[m.a]+"</td><td>"+c.map(num).join(" / ")+"</td><td>"+i.map(pc).join(" / ")+"</td><td>"+((s-1)*100).toFixed(1).replace(".",",")+" %</td><td>"+i.map(x=>pc(x/s)).join(" / ")+"</td></tr>"}).join("");
+$("anpbox").style.display=g.lines?"":"none";if(!g.lines)return;
+const rows=[];Object.entries(g.lines).forEach(([name,l])=>l.forEach(([s,t,o,u])=>{if(o==null)return;const p=g.players.find(x=>x.n===name),a=p.log.slice(0,10),b=p.log.slice(0,20),io=1/toDec(o),iu=1/toDec(u),mk=io/(io+iu),over=v=>v.filter(x=>x[3][s]>t).length;rows.push({name,s,t,o:toDec(o),u:toDec(u),mk,m:io+iu-1,a:over(a),na:a.length,b:over(b),nb:b.length,d:over(a)/a.length-mk})}));
+$("anp").innerHTML="<tr><th>Joueur</th><th>Pari</th><th>Plus / moins</th><th>Marché (plus)</th><th>Marge</th><th>10 derniers</th><th>20 derniers</th><th>Penche vers</th></tr>"+rows.sort((x,y)=>Math.abs(y.d)-Math.abs(x.d)).map(r=>"<tr><td>"+r.name+"</td><td>"+g.stats[r.s]+" "+String(r.t).replace(".",",")+"</td><td>"+num(r.o)+" / "+num(r.u)+"</td><td>"+pc(r.mk)+"</td><td>"+(r.m<=0?"sources mixtes":(r.m*100).toFixed(1).replace(".",",")+" %")+"</td><td>"+r.a+" sur "+r.na+"</td><td>"+r.b+" sur "+r.nb+"</td><td>"+(Math.abs(r.d)<0.1?"–":r.d>0?"Plus":"Moins")+"</td></tr>").join("")}
+function options(){const g=D.L[lg],q=$("q").value.toLowerCase();const hits=g.players.map((p,i)=>[p,i]).filter(([p])=>(p.n+" "+p.t+" "+g.teams[p.t]).toLowerCase().includes(q)&&!($("hide").checked&&(hurt(g,p)||[])[1]==="O"));
+if(hits.length&&!hits.some(h=>h[1]===cur))cur=hits[0][1];$("player").replaceChildren(...(hits.length?hits.map(([p,i])=>new Option(p.n+" · "+(lg[0]==="B"?p.t:g.teams[p.t])+(hurt(g,p)?" · "+ST[hurt(g,p)[1]]:""),i,false,i===cur)):[new Option("Aucun joueur trouvé","")]))}
+const rankOf=(g,p)=>{const nx=g.next[p.t];return nx?g.def[p.p][nx.o]:null};
+function seuils(g,p,nx,games){
+const a=g.adj&&g.adj[p.n],f=nx&&g.drec&&g.drec[p.p][nx.o],out=(hurt(g,p)||[])[1]==="O",on=!out&&(a||f);
+const w=games.map(x=>a?1+2*(a.miss[x[0]]||0):1),tot=w.reduce((s,v)=>s+v,0),fr=v=>v.toFixed(2).replace(".",",");
+const rows=[["Points",0,[10,15,20,25,30]],["Rebonds",2,[4,6,8,10,12]],["Passes décisives",1,[2,4,6,8,10]]].map(([label,i,seuils])=>{
+const brut=seuils.map(s=>{const k=games.filter(x=>x[3][i]>=s).length;return "<td title='"+k+" sur "+games.length+"'>"+Math.round(k/games.length*100)+" %</td>"}).join("");
+const est=on?seuils.map(s=>"<td><b>"+Math.min(95,Math.max(5,Math.round(games.reduce((t,x,j)=>t+(x[3][i]*(f?f[i]:1)>=s-.5?w[j]:0),0)/tot*100)))+" %</b></td>").join(""):"";
+return "<table style='margin-bottom:8px;table-layout:fixed;min-width:420px'><tr><th style='width:30%'>"+label+"</th>"+seuils.map(s=>"<th>"+s+"+</th>").join("")+"</tr><tr><td class='mute'>Historique</td>"+brut+"</tr>"+(on?"<tr><td><b>Estimation ajustée</b></td>"+est+"</tr>":"")+"</table>"}).join("");
+let why="";
+if(out)why="Ce joueur est annoncé absent : aucune estimation.";
+else if(on){why=(a?"Coéquipiers absents pris en compte : "+a.abs.map(([k,c])=>k+" ("+c+" match(s) sans lui parmi les "+Object.keys(a.miss).length+" derniers)").join(", ")+". Les matchs joués sans eux pèsent jusqu’à trois fois plus ; avec 0 match sans lui, un absent ne change rien. ":"Aucun effet des absents calculable pour ce joueur. ")+(f?"Défense adverse (10 derniers matchs, effet réduit de moitié, 1,00 = moyenne) : points "+fr(f[0])+", rebonds "+fr(f[2])+", passes "+fr(f[1])+". ":"")+"L’estimation reste entre 5 % et 95 %. C’est une estimation maison, non vérifiée sur des résultats passés ; ce n’est pas un pari sûr."}
+return "<h3 style='margin-top:18px'>Probabilités par seuil</h3><p class='mute'>Basées sur les "+games.length+" match(s) filtrés.</p>"+rows+"<p class='mute'>"+why+"</p>"}
+function draw(){const g=D.L[lg],p=g.players[cur],nx=g.next[p.t],rank=rankOf(g,p);options();
+chips("leagues",Object.keys(D.L).map(k=>[k,k]),lg,v=>{lg=v;cur=star(D.L[v]);si=0;$("q").value=""});
+chips("ns",[[5,"5 derniers"],[10,"10 derniers"],[20,"20 derniers"]],n,v=>n=v);
+chips("venues",[["Tous","Tous les matchs"],["Dom","Domicile"],["Ext","Extérieur"],["Face","Face au prochain adversaire"]],venue,v=>venue=v);
+$("name").textContent=p.n+" — "+g.pos[p.p]+", "+g.teams[p.t];
+$("avatar").innerHTML=badge(p.t,p.n.split(" ").slice(0,2).map(w=>w[0]).join(""));
+$("status").innerHTML=pill(hurt(g,p));
+$("matchup").innerHTML=nx?"<div>Prochain match<b>"+nx.d+"</b></div><div>"+(nx.h?"À domicile contre":"À l'extérieur contre")+"<b>"+g.teams[nx.o]+"</b></div><div>Défense à ce poste (1 = la plus difficile)<b class='"+(rank>g.n*2/3?"ok":rank<=g.n/3?"O":"")+"'>"+rank+"e sur "+g.n+"</b></div>":"Aucun match prévu dans les prochains jours.";
+const dec=v=>v==null?"–":(v>0?1+v/100:1-100/v).toFixed(2).replace(".",","),today=nx&&g.games.length&&nx.d==="2026-12-28",ln=today&&g.lines&&g.lines[p.n];
+$("props").innerHTML=ln?"<tr><th>Ligne du 28 déc.</th><th>Seuil</th><th>Plus</th><th>Moins</th><th>Dépassé (10 derniers)</th><th>Source</th></tr>"+ln.map(([s,l,o,u,src])=>{const last=p.log.slice(0,10);return "<tr><td>"+g.stats[s]+"</td><td><b>"+String(l).replace(".",",")+"</b></td><td>"+dec(o)+"</td><td>"+dec(u)+"</td><td>"+last.filter(m=>m[3][s]>l).length+" sur "+last.length+"</td><td>"+src+"</td></tr>"}).join(""):"";
+const sides=nx?[p.t,nx.o]:[p.t],list=sides.flatMap(t=>(g.inj[t]||[]).map(x=>[t,x])).sort((a,b)=>sides.indexOf(a[0])-sides.indexOf(b[0]));
+$("out").innerHTML=list.length?"<tr><th>Équipe</th><th>Joueur</th><th>Statut</th></tr>"+list.map(([t,x])=>"<tr><td>"+g.teams[t]+"</td><td>"+x[0]+"</td><td>"+pill(x)+"</td></tr>").join(""):"<tr><td>Aucune blessure signalée dans nos sources.</td></tr>";
+const games=p.log.filter(x=>venue==="Tous"||(venue==="Dom"&&x[1])||(venue==="Ext"&&!x[1])||(venue==="Face"&&nx&&x[2]===nx.o)).slice(0,n);
+$("count").textContent="Moyennes sur "+games.length+" match(s) de la saison en cours. Touchez une statistique pour voir son évolution.";
+const rel=g.stats.map((_,i)=>i).filter(i=>p.log.some(x=>x[3][i]));if(!rel.includes(si))si=rel.length?rel[0]:0;
+$("stats").replaceChildren(...rel.map(i=>{const b=document.createElement("button");b.className="stat";b.setAttribute("aria-pressed",i===si);b.innerHTML=g.stats[i]+"<b>"+(games.length?(games.reduce((s,x)=>s+x[3][i],0)/games.length).toFixed(1):"–")+"</b>";b.onclick=()=>{si=i;draw()};return b}));
+$("pct").innerHTML=lg!=="Basketball"||!games.length?"":seuils(g,p,nx,games);
+const rev=games.slice().reverse(),max=Math.max(1,...rev.map(x=>x[3][si])),mean=rev.reduce((s,x)=>s+x[3][si],0)/(rev.length||1);
+$("bars").innerHTML=rev.map(x=>"<div class='"+(x[3][si]>=mean?"up":"")+"' title='"+x[0]+" contre "+x[2]+"' style='height:"+Math.max(0,x[3][si])/max*100+"%'><span>"+x[3][si]+"</span></div>").join("")+(rev.length?"<i style='bottom:"+Math.max(0,mean)/max*100+"%'></i>":"");
+$("barlabel").textContent=games.length?g.stats[si]+", du "+rev[0][0]+" au "+rev[rev.length-1][0]+". La ligne pointillée marque la moyenne ("+mean.toFixed(1)+").":"Aucun match pour ce filtre.";
+$("best").innerHTML="<tr><th>Joueur</th><th>Poste</th><th>Adversaire</th><th>Rang défense</th><th>Statut</th></tr>";
+const main=lg[0]==="B"?{G:0,F:0,C:0}:{G:11,D:2,M:2,A:2},avg=x=>{const l=x.log.slice(0,5);return l.reduce((s,m)=>s+m[3][main[x.p]],0)/l.length},floor=lg[0]==="B"?{G:15,F:15,C:12}:{G:2,D:1,M:1.5,A:2},day=g.games.length?g.games[0].d:"";
+g.players.map((x,i)=>[x,i,rankOf(g,x)]).filter(([x,,r])=>r&&(hurt(g,x)||[])[1]!=="O"&&x.log.length>=3&&avg(x)>=floor[x.p]&&(lg[0]!=="B"||g.next[x.t].d===day)).sort((a,b)=>b[2]-a[2]||avg(b[0])-avg(a[0])).slice(0,8).forEach(([x,i,r])=>{const tr=$("best").insertRow(),b=document.createElement("button");b.className="link";b.textContent=x.n;b.onclick=()=>{cur=i;$("q").value="";draw();$("name").scrollIntoView()};tr.insertCell().append(b);[g.pos[x.p],g.teams[g.next[x.t].o],r+"e / "+g.n].forEach(t=>tr.insertCell().textContent=t);tr.insertCell().innerHTML=hurt(g,x)?pill(hurt(g,x)):"–"});
+const f=v=>v==null?"–":(lg[0]!=="B"?v:v>0?1+v/100:1-100/v).toFixed(2).replace(".",",");
+analyse(g);$("anm").closest(".card").style.display=g.games.some(m=>m.mh!=null)?"":"none";
+const L=g.lines||{};$("linesbox").style.display=g.lines?"":"none";$("alllines").innerHTML="";if(g.lines){$("alllines").innerHTML="<tr><th>Joueur</th><th>Pari</th><th>Seuil</th><th>Plus</th><th>Moins</th></tr>";Object.entries(L).forEach(([name,rows])=>rows.forEach(([s,l,o,u])=>{const tr=$("alllines").insertRow(),b=document.createElement("button");b.className="link";b.textContent=name;b.onclick=()=>{cur=g.players.findIndex(p=>p.n===name);$("q").value="";$("hide").checked=false;draw();$("name").scrollIntoView()};tr.insertCell().append(b);[g.stats[s],String(l).replace(".",","),f(o),f(u)].forEach(t=>tr.insertCell().textContent=t)}))}
+const team=(t,o)=>"<div class='team'>"+badge(t,lg[0]==="B"?t:g.teams[t].slice(0,3).toUpperCase())+"<span class='n'>"+g.teams[t]+"</span><span class='odd'>"+f(o)+"</span></div>";
+$("games").innerHTML=g.games.slice(0,12).map(m=>"<div class='match'><div class='mute'>"+m.d+"</div>"+(lg[0]==="B"?team(m.a,m.ma)+team(m.h,m.mh):team(m.h,m.mh)+"<div class='team'><span class='n mute'>Match nul</span><span class='odd'>"+f(m.mn)+"</span></div>"+team(m.a,m.ma))+"</div>").join("")||"<p class='mute'>Aucun match prévu.</p>";}
+$("hide").onchange=()=>{options();if($("player").value!=="")draw()};$("q").oninput=()=>{options();if($("player").value!=="")draw()};$("player").onchange=e=>{cur=+e.target.value;draw()};
+fetch("data.json").then(r=>r.json()).then(d=>{D=d;cur=star(D.L[lg]);$("note").textContent="Mise à jour automatique du "+d.maj+" à "+d.heure+" (heure de Montréal). Pas en direct, sans les cotes. "+(d.blessures?"Blessures NBA : ESPN.":"ATTENTION : blessures NBA indisponibles, les absents ne sont pas pris en compte.");if(d.iso!==new Date().toLocaleDateString("en-CA"))$("note").textContent="ATTENTION : ces données datent du "+d.maj+".";draw()}).catch(()=>$("note").textContent="Impossible de charger les statistiques. Rechargez la page.");
+</script>
+<style>
+.spot{background-image:radial-gradient(260px circle at var(--mx,-300px) var(--my,-300px),rgba(29,92,240,.12),transparent 70%)}
+.hero svg circle,.hero svg>g{transform-box:fill-box;transform-origin:center}
+.match{transition:box-shadow .2s,border-color .2s}.match:hover{border-color:var(--accent);box-shadow:0 8px 20px rgba(11,42,111,.18)}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script>
+(()=>{
+if(!window.gsap||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+gsap.registerPlugin(ScrollTrigger);
+document.querySelectorAll("#player,.scroll").forEach(e=>e.setAttribute("data-lenis-prevent",""));
+import("https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.mjs").then(({default:Lenis})=>{const lenis=new Lenis();lenis.on("scroll",ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);document.documentElement.dataset.lenis="on"}).catch(()=>{});
+const h=document.querySelector(".hero h1");
+h.innerHTML=h.textContent.split(" ").map(w=>"<span style='display:inline-block'>"+w+"</span>").join(" ");
+gsap.from(h.children,{y:30,opacity:0,stagger:.07,duration:.6,ease:"power3.out"});
+gsap.to(".hero svg circle:not(:first-child),.hero svg>g:last-of-type",{y:-10,duration:1.8,yoyo:true,repeat:-1,stagger:.3,ease:"sine.inOut"});
+document.addEventListener("pointermove",e=>{const c=e.target.closest(".card");if(!c)return;c.classList.add("spot");const r=c.getBoundingClientRect();c.style.setProperty("--mx",e.clientX-r.left+"px");c.style.setProperty("--my",e.clientY-r.top+"px")});
+let key="",sport="",shown=false;const base=draw;
+draw=function(){
+ base();
+ const k=[lg,cur,n,venue,si].join("|");
+ if(k!==key){key=k;
+  gsap.from("#bars div",{scaleY:0,transformOrigin:"bottom",stagger:.025,duration:.5,ease:"power2.out"});
+  document.querySelectorAll("#stats b").forEach(b=>{const v=parseFloat(b.textContent);if(isNaN(v))return;const o={v:0};gsap.to(o,{v,duration:.6,ease:"power2.out",onUpdate:()=>b.textContent=o.v.toFixed(1)})});
+ }
+ if(lg!==sport){sport=lg;gsap.from(".match",{y:24,opacity:0,stagger:.06,duration:.45,clearProps:"all"})}
+ if(!shown){shown=true;document.querySelectorAll("section.card").forEach(s=>gsap.from(s,{y:40,opacity:0,duration:.6,clearProps:"transform,opacity",scrollTrigger:{trigger:s,start:"top 92%",once:true}}))}
+ ScrollTrigger.refresh();
+};
+})();
+</script>
+</body></html>
