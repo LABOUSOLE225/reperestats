@@ -49,6 +49,13 @@ header{border-bottom:5px solid var(--sun)}.brand{color:var(--sun)}#leagues butto
 <p id="note">Chargement des statistiques…</p>
 <section class="card" style="margin:0 0 16px"><h3>Matchs à venir</h3><div class="matches" id="games"></div></section>
 <section class="card" id="linesbox" style="margin:0 0 16px"><h3>Cotes et lignes par joueur, 28 décembre</h3><p class="mute">Touchez un nom pour voir sa fiche.</p><div class="scroll" style="max-height:300px;overflow:auto"><table id="alllines"></table></div></section>
+<section class="card" id="selbox" style="margin:0 0 16px;display:none"><h3>Ma sélection du jour</h3><p class="mute" id="selinfo"></p>
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px">
+<label>Cote min <input id="cmin" type="number" step="0.05" value="1.20" style="width:5em"></label>
+<label>Cote max <input id="cmax" type="number" step="0.05" value="1.50" style="width:5em"></label>
+<label>Estimation min (%) <input id="emin" type="number" step="5" value="65" style="width:4.5em"></label>
+<label>Nombre max. de joueurs <input id="pmax" type="number" min="1" max="3" value="3" style="width:3.5em"></label></div>
+<div class="scroll"><table id="sel"></table></div></section>
 <section class="card" style="margin:0 0 16px"><h3>Analyse des cotes</h3>
 <p class="mute">Probabilité implicite = 1 ÷ cote. La marge est ce qui dépasse 100 %. L'estimation du marché répartit cette marge proportionnellement. Aucun pari n'est sûr.</p>
 <div class="scroll"><table id="anm"></table></div>
@@ -92,7 +99,13 @@ let why="";
 if(out)why="Ce joueur est annoncé absent : aucune estimation.";
 else if(on){why=(a?"Coéquipiers absents pris en compte : "+a.abs.map(([k,c])=>k+" ("+c+" match(s) sans lui parmi les "+Object.keys(a.miss).length+" derniers)").join(", ")+". Les matchs joués sans eux pèsent jusqu’à trois fois plus ; avec 0 match sans lui, un absent ne change rien. ":"Aucun effet des absents calculable pour ce joueur. ")+(f?"Défense adverse (10 derniers matchs, effet réduit de moitié, 1,00 = moyenne) : points "+fr(f[0])+", rebonds "+fr(f[2])+", passes "+fr(f[1])+". ":"")+"L’estimation reste entre 5 % et 95 %. C’est une estimation maison, non vérifiée sur des résultats passés ; ce n’est pas un pari sûr."}
 return "<h3 style='margin-top:18px'>Probabilités par seuil</h3><p class='mute'>Basées sur les "+games.length+" match(s) filtrés.</p>"+rows+"<p class='mute'>"+why+"</p>"}
-function draw(){const g=D.L[lg],p=g.players[cur],nx=g.next[p.t],rank=rankOf(g,p);options();
+function selection(){const s=D.picks,box=$("selbox"),today=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto"}).format(new Date());if(!s||lg!=="Basketball"||s.iso!==today){box.style.display="none";return}box.style.display="";
+const v=(id,def)=>$(id).value===""?def:+$(id).value,seen={};
+const rows=s.l.filter(r=>r.cote>=v("cmin",1.20)&&r.cote<=v("cmax",1.50)&&r.e>=v("emin",0)).sort((a,b)=>b.e-a.e).filter(r=>{if(seen[r.j])return false;seen[r.j]=1;return true}).slice(0,Math.min(v("pmax",3),3)).sort((a,b)=>a.m.localeCompare(b.m)||b.e-a.e);
+$("selinfo").textContent="Lignes relevées "+s.heure+" : vérifiez la cote chez votre bookmaker. Estimation maison, jamais testée ; aucun pari n’est sûr. Les matchs commencés ne sont pas retirés.";
+$("sel").innerHTML=rows.length?"<tr><th>Match</th><th>Joueur</th><th>Pari</th><th>Cote</th><th>10 derniers</th><th>Estimation</th><th>Source</th></tr>"+rows.map(r=>"<tr><td>"+r.m+"</td><td><b>"+r.j+"</b></td><td>"+r.pari+"</td><td>"+r.cote.toFixed(2).replace(".",",")+"</td><td>"+r.h+" sur "+r.n+"</td><td>"+r.e+" %"+(r.e<70?" (fragile)":"")+"</td><td>"+r.src+"</td></tr>").join(""):"<tr><td>Aucun choix avec ces critères.</td></tr>"}
+["cmin","cmax","emin","pmax"].forEach(id=>$(id).oninput=selection);
+function draw(){selection();const g=D.L[lg],p=g.players[cur],nx=g.next[p.t],rank=rankOf(g,p);options();
 chips("leagues",Object.keys(D.L).map(k=>[k,k]),lg,v=>{lg=v;cur=star(D.L[v]);si=0;$("q").value=""});
 chips("ns",[[5,"5 derniers"],[10,"10 derniers"],[20,"20 derniers"]],n,v=>n=v);
 chips("venues",[["Tous","Tous les matchs"],["Dom","Domicile"],["Ext","Extérieur"],["Face","Face au prochain adversaire"]],venue,v=>venue=v);
@@ -121,7 +134,7 @@ const L=g.lines||{};$("linesbox").style.display=g.lines?"":"none";$("alllines").
 const team=(t,o)=>"<div class='team'>"+badge(t,lg[0]==="B"?t:g.teams[t].slice(0,3).toUpperCase())+"<span class='n'>"+g.teams[t]+"</span><span class='odd'>"+f(o)+"</span></div>";
 $("games").innerHTML=g.games.slice(0,12).map(m=>"<div class='match'><div class='mute'>"+m.d+"</div>"+(lg[0]==="B"?team(m.a,m.ma)+team(m.h,m.mh):team(m.h,m.mh)+"<div class='team'><span class='n mute'>Match nul</span><span class='odd'>"+f(m.mn)+"</span></div>"+team(m.a,m.ma))+"</div>").join("")||"<p class='mute'>Aucun match prévu.</p>";}
 $("hide").onchange=()=>{options();if($("player").value!=="")draw()};$("q").oninput=()=>{options();if($("player").value!=="")draw()};$("player").onchange=e=>{cur=+e.target.value;draw()};
-fetch("data.json").then(r=>r.json()).then(d=>{D=d;cur=star(D.L[lg]);$("note").textContent="Mise à jour automatique du "+d.maj+" à "+d.heure+" (heure de Montréal). Pas en direct, sans les cotes. "+(d.blessures?"Blessures NBA : ESPN.":"ATTENTION : blessures NBA indisponibles, les absents ne sont pas pris en compte.");if(d.iso!==new Date().toLocaleDateString("en-CA"))$("note").textContent="ATTENTION : ces données datent du "+d.maj+".";draw()}).catch(()=>$("note").textContent="Impossible de charger les statistiques. Rechargez la page.");
+fetch("data.json").then(r=>r.json()).then(d=>{D=d;cur=star(D.L[lg]);$("note").textContent="Mise à jour automatique du "+d.maj+" à "+d.heure+" (heure de Montréal). Pas en direct, sans les cotes. "+(d.blessures?"Blessures NBA : ESPN.":"ATTENTION : blessures NBA indisponibles, les absents ne sont pas pris en compte.");if(d.iso!==new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto"}).format(new Date()))$("note").textContent="ATTENTION : ces données datent du "+d.maj+".";draw()}).catch(()=>$("note").textContent="Impossible de charger les statistiques. Rechargez la page.");
 </script>
 <style>
 .spot{background-image:radial-gradient(260px circle at var(--mx,-300px) var(--my,-300px),rgba(29,92,240,.12),transparent 70%)}
@@ -150,7 +163,7 @@ draw=function(){
   document.querySelectorAll("#stats b").forEach(b=>{const v=parseFloat(b.textContent);if(isNaN(v))return;const o={v:0};gsap.to(o,{v,duration:.6,ease:"power2.out",onUpdate:()=>b.textContent=o.v.toFixed(1)})});
  }
  if(lg!==sport){sport=lg;gsap.from(".match",{y:24,opacity:0,stagger:.06,duration:.45,clearProps:"all"})}
- if(!shown){shown=true;document.querySelectorAll("section.card").forEach(s=>gsap.from(s,{y:40,opacity:0,duration:.6,clearProps:"transform,opacity",scrollTrigger:{trigger:s,start:"top 92%",once:true}}))}
+ if(!shown){shown=true;document.querySelectorAll("section.card:not(#selbox)").forEach(s=>gsap.from(s,{y:40,opacity:0,duration:.6,clearProps:"transform,opacity",scrollTrigger:{trigger:s,start:"top 92%",once:true}}))}
  ScrollTrigger.refresh();
 };
 })();

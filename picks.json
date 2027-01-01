@@ -1,0 +1,196 @@
+{
+ "iso": "2026-12-31",
+ "heure": "vers 12 h",
+ "l": [
+  {
+   "j": "Victor Wembanyama",
+   "m": "SA – CHA",
+   "pari": "Plus de 39,5 points + rebonds",
+   "cote": 1.83,
+   "h": 8,
+   "n": 10,
+   "e": 44,
+   "src": "DraftKings Network"
+  },
+  {
+   "j": "Victor Wembanyama",
+   "m": "SA – CHA",
+   "pari": "Plus de 11,5 rebonds",
+   "cote": 1.97,
+   "h": 9,
+   "n": 10,
+   "e": 67,
+   "src": "DraftKings Network"
+  },
+  {
+   "j": "Stephon Castle",
+   "m": "SA – CHA",
+   "pari": "Moins de 11,5 rebonds + passes",
+   "cote": 1.99,
+   "h": 5,
+   "n": 10,
+   "e": 50,
+   "src": "Raw Chili"
+  },
+  {
+   "j": "Anthony Black",
+   "m": "ORL – IND",
+   "pari": "Plus de 4,5 rebonds",
+   "cote": 1.91,
+   "h": 7,
+   "n": 10,
+   "e": 69,
+   "src": "Predictem"
+  },
+  {
+   "j": "Andrew Nembhard",
+   "m": "ORL – IND",
+   "pari": "Moins de 12,5 points",
+   "cote": 1.87,
+   "h": 9,
+   "n": 10,
+   "e": 89,
+   "src": "Basketball Sphere"
+  },
+  {
+   "j": "Brandon Ingram",
+   "m": "LAC – CLE",
+   "pari": "Moins de 19,5 points",
+   "cote": 1.8,
+   "h": 7,
+   "n": 10,
+   "e": 81,
+   "src": "Predictem"
+  },
+  {
+   "j": "Kris Dunn",
+   "m": "DEN – MIN",
+   "pari": "Moins de 7,5 points",
+   "cote": 1.87,
+   "h": 9,
+   "n": 10,
+   "e": 77,
+   "src": "Basketball Sphere"
+  },
+  {
+   "j": "James Harden",
+   "m": "LAC – CLE",
+   "pari": "Plus de 6,5 passes",
+   "cote": 1.71,
+   "h": 8,
+   "n": 10,
+   "e": 83,
+   "src": "Action Network"
+  },
+  {
+   "j": "Nikola Jokic",
+   "m": "DEN – MIN",
+   "pari": "Moins de 36,5 points + rebonds",
+   "cote": 1.83,
+   "h": 8,
+   "n": 10,
+   "e": 95,
+   "src": "Predictem"
+  },
+  {
+   "j": "Onyeka Okongwu",
+   "m": "MIL – ATL",
+   "pari": "Plus de 15,5 points",
+   "cote": 1.83,
+   "h": 7,
+   "n": 10,
+   "e": 75,
+   "src": "BetMGM"
+  },
+  {
+   "j": "Kel'el Ware",
+   "m": "MIL – ATL",
+   "pari": "Plus de 10,5 rebonds",
+   "cote": 1.8,
+   "h": 2,
+   "n": 10,
+   "e": 51,
+   "src": "BetMGM"
+  },
+  {
+   "j": "Nickeil Alexander-Walker",
+   "m": "MIL – ATL",
+   "pari": "Plus de 22,5 points",
+   "cote": 1.95,
+   "h": 4,
+   "n": 10,
+   "e": 38,
+   "src": "BetMGM"
+  },
+  {
+   "j": "Luguentz Dort",
+   "m": "MIL – ATL",
+   "pari": "Plus de 11,5 points",
+   "cote": 1.87,
+   "h": 3,
+   "n": 10,
+   "e": 38,
+   "src": "BetMGM"
+  },
+  {
+   "j": "Nate Ament",
+   "m": "MIL – ATL",
+   "pari": "Plus de 9,5 points",
+   "cote": 1.77,
+   "h": 3,
+   "n": 10,
+   "e": 33,
+   "src": "BetMGM"
+  },
+  {
+   "j": "Julius Randle",
+   "m": "BKN – SAC",
+   "pari": "Plus de 1,5 tirs de 3",
+   "cote": 1.87,
+   "h": 8,
+   "n": 10,
+   "e": 80,
+   "src": "Predictem"
+  },
+  {
+   "j": "Davion Mitchell",
+   "m": "MIA – OKC",
+   "pari": "Plus de 7,5 passes",
+   "cote": 1.8,
+   "h": 6,
+   "n": 10,
+   "e": 60,
+   "src": "Predictem"
+  },
+  {
+   "j": "Alex Caruso",
+   "m": "MIA – OKC",
+   "pari": "Plus de 13,5 points + passes",
+   "cote": 1.87,
+   "h": 6,
+   "n": 10,
+   "e": 59,
+   "src": "Action Network"
+  },
+  {
+   "j": "Austin Reaves",
+   "m": "LAL – NO",
+   "pari": "Plus de 5,5 passes",
+   "cote": 1.85,
+   "h": 8,
+   "n": 10,
+   "e": 80,
+   "src": "DraftKings Network"
+  },
+  {
+   "j": "Devin Booker",
+   "m": "NY – PHX",
+   "pari": "Plus de 27,5 points",
+   "cote": 1.83,
+   "h": 8,
+   "n": 10,
+   "e": 82,
+   "src": "Predictem"
+  }
+ ]
+}

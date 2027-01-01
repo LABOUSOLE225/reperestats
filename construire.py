@@ -72,6 +72,11 @@ def main():
     ajuster(nba)
     d = {"maj": f"{now.day} {MOIS[now.month - 1]} {now.year}", "iso": maj.AUJ, "heure": now.strftime("%H h %M"),
          "blessures": ok, "L": {"Basketball": nba, "Soccer": maj.soccer()}}
+    try:  # sélection relevée à la main, affichée seulement le jour même
+        with open("picks.json", encoding="utf-8") as f:
+            d["picks"] = json.load(f)
+    except (OSError, ValueError) as e:
+        print("::warning::Sélection non chargée :", e)
     with open("data.json", "w", encoding="utf-8") as f:
         json.dump(d, f, ensure_ascii=False, separators=(",", ":"))
 
